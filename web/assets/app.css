@@ -5,7 +5,7 @@
 .tabs { margin: 18px 0; }
 .panel { margin-bottom: 22px; }
 .panel h3.sub { margin: 26px 0 8px; font-size: .98rem; }
-.panel p.hint, .hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.panel p.hint, .hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; overflow-wrap: anywhere; }
 .datafile { margin: 14px 0 0; font-size: .8rem; color: var(--ink-3); overflow-wrap: anywhere; }
 .datafile code, .panel code { font-family: var(--mono); font-size: .78rem; overflow-wrap: anywhere; }
 
