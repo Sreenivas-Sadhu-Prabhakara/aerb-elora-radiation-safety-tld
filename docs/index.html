@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>AERB e-LORA Radiation Safety &amp; TLD Dosimetry Register · Open MSME</title>
+<meta name="description" content="A free, offline register for Indian diagnostic X-ray, CT, mammography and dental centres: each X-ray unit's AERB e-LORA licence and QA tests, each worker's TLD badges and doses checked against AERB's dose limits, a 90/60/30-day due board, and a document vault.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Radiation Safety &amp; TLD <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Healthcare · India · AERB</p>
+    <h1>AERB e-LORA radiation safety and TLD dosimetry register</h1>
+    <p class="lede">Every X-ray unit needs an AERB licence through e-LORA, every radiation worker wears a TLD badge, and QA tests fall due at least every two years. Nobody notices a lapse until AERB writes. This tool keeps all three in one register on your own machine and shows what falls due in 90, 60 and 30 days.</p>
+    <div class="who">
+      <span class="pill">Diagnostic X-ray, CT, mammography, dental, C-arm and BMD centres</span>
+      <span class="pill reg">AERB dose limits · e-LORA licence · QA every 2 years</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>X-ray units</h3><p>Each unit's room, type, serial number, e-LORA registration or licence number, and the expiry printed on the licence. The same serial typed twice ("SN-001" and "sn 001") is refused.</p></div>
+      <div class="feat"><h3>QA and repairs</h3><p>An append-only log of QA tests and repairs. The next test is due two years after the last pass. A repair after the last test, or a failed test, makes QA due now.</p></div>
+      <div class="feat"><h3>TLD badges and doses</h3><p>Badge issued, badge sent back and the dose report, period by period, in mSv. Corrections are new entries that name the one they replace. Nothing is edited or deleted.</p></div>
+      <div class="feat"><h3>Dose against limits</h3><p>Each calendar year against AERB's limits for workers and for trainees aged 16 to 18, the sliding five-year total, and the 1 mSv limit after a declared pregnancy.</p></div>
+      <div class="feat"><h3>Due board</h3><p>Licence expiries, QA due dates, document expiries, badges not issued or not returned, missing dose records and doses over a limit, worst first, in 90/60/30-day tiers.</p></div>
+      <div class="feat"><h3>Vault</h3><p>Layout approval, RSO certificate, type approval and other papers, kept beside the data file and re-hashed with SHA-256 every time the page loads.</p></div>
+    </div>
+
+    <h2>What it refuses to say</h2>
+    <p>A quarter with no dose on record, or a lost badge, is never counted as nought. The total for that year becomes "at least" a figure, and the verdict reads <strong>Cannot tell</strong>, never "within the limit". The same goes for an eye-lens or skin dose that the badge does not report, and for a five-year total that reaches back before monitoring started at your centre. A register with nothing in it says it is empty, not that nothing is due. Until someone confirms the limits under Settings, every dose verdict carries a DRAFT stamp.</p>
+
+    <h2>A worked example <span class="pill">made up, for illustration only</span></h2>
+    <p>The names and numbers here are invented. Do not copy them.</p>
+    <p>The date is 29 December 2026, and badges run quarterly. Ravi, an apprentice aged 17, has dose reports of 2.10, 1.95 and 2.50 mSv for the first three quarters. The third report is then found to say 2.05, so a correction is recorded with the reason "misread report". The 2.50 entry stays in the log, marked "replaced by #11".</p>
+    <pre tabindex="0"><code>2.10 + 1.95 + 2.05 = 6.10 mSv      trainee limit 6 mSv a year
+6.10 &gt; 6.00                         OVER THE LIMIT, shown on the due board</code></pre>
+    <p>Meena, a radiographer, has 0.35 and 0.42 mSv and then a report of "below detection limit":</p>
+    <pre tabindex="0"><code>0.35 + 0.42 + 0 (BDL) = 0.77 mSv   worker limit 30 mSv in any one year → not exceeded
+five years 2022–2026: monitored here only from 2026-01 → Cannot tell</code></pre>
+    <p>The October to December quarter has not ended on 29 December, so no dose is expected for it yet. A badge not recorded as issued for it does show on the board. The CT unit's licence expires on 20 February 2027: 2 + 31 + 20 = 53 days, inside the 60-day tier. Its last QA passed on 14 March 2025, so the next is due on 14 March 2027, 75 days away, inside the 90-day tier.</p>
+
+    <h2>The rules it implements</h2>
+    <ul>
+      <li><strong>Dose limits.</strong> AERB's order on dose limits (Ref. CH/AERB/ITSD/125/2011/1507, 27 April 2011, under rule 15 of the Atomic Energy (Radiation Protection) Rules, 2004) is restated as an appendix of AERB safety guide AERB/RF/SG/XGE (December 2025). Workers: 20 mSv a year averaged over five consecutive years on a sliding scale, 30 mSv in any year, 150 mSv to the lens of the eye, and 500 mSv each to skin and to hands and feet. Apprentices and trainees aged 16 to 18: 6, 50, 150 and 150 mSv. After a declared pregnancy: 1 mSv to the embryo or foetus for the rest of it. Calendar years. That guide is written for X-ray equipment in research, education, inspection and analysis, so the tool cites these as AERB's general limits.</li>
+      <li><strong>QA.</strong> Quality tests at least once in two years and after repairs, per AERB's regulatory requirements for diagnostic radiology facilities (2017).</li>
+      <li><strong>Licence.</strong> Diagnostic X-ray units need an AERB licence for operation through e-LORA, displayed on site. How long a licence stays valid was not settled when this was written, so the tool takes the expiry printed on the licence and never computes one.</li>
+      <li><strong>Governing law.</strong> The SHANTI Act, 2025 received assent on 20 December 2025, and its rules were in draft in December 2026. The governing Act and rules are editable text in the tool.</li>
+    </ul>
+    <p>Every figure can be edited under Settings, and every edit goes to a change log. The TLD period length (three months by default) is your own setting: check it with your TLD service provider.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Build it: <code>go build</code> in the repository folder.</li>
+      <li>Run it: <code>./aerb-elora-radiation-safety-tld -addr 127.0.0.1:8080 -data ./aerb-elora-radiation-safety-tld-data.json</code>, then open the address it prints.</li>
+    </ol>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/aerb-elora-radiation-safety-tld
+cd aerb-elora-radiation-safety-tld
+go test ./... &amp;&amp; go build
+./aerb-elora-radiation-safety-tld</code></pre>
+    <p>Back up the data file and the <code>…-data-vault</code> folder beside it together. Both hold workers' names and doses: they are created readable by your user account only, and the tool sends nothing anywhere.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not connect to e-LORA, to AERB or to a TLD service, and it does not file anything.</li>
+      <li>It does not assess the real dose to an embryo or foetus. It sums the worker's whole-body badge readings as a stand-in, and counts in full a badge period that started before the declaration.</li>
+      <li>It does not decide which documents a unit needs. Missing documents are prompts for your RSO.</li>
+      <li>It does not make a centre compliant or licensed. The CSV export is in the tool's own layout, not a prescribed form.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

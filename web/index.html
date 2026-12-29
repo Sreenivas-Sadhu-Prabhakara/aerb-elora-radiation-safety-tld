@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>AERB e-LORA Radiation Safety &amp; TLD Dosimetry Register · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Radiation Safety &amp; TLD <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Healthcare · India · AERB</p>
+    <h1>X-ray licences, QA tests and TLD doses in one register</h1>
+    <p class="lede">Every X-ray unit with its e-LORA licence and QA dates, every radiation worker with their TLD badges and doses, and a 90/60/30-day board of what falls due. It runs on this machine and sends nothing anywhere.</p>
+    <div class="who">
+      <span class="pill">X-ray, CT, mammography, dental, C-arm and BMD centres and their RSOs</span>
+      <span class="pill reg">AERB dose limits · e-LORA licence · QA every 2 years</span>
+    </div>
+    <p class="datafile">Data file: <code id="data-file">loading…</code></p>
+  </section>
+
+  <p class="draft-banner" id="draft-banner" hidden>DRAFT: the dose limits have not been confirmed by you. Every dose verdict is a draft until someone checks the limits under Settings against the current AERB documents and confirms them.</p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Due board</button>
+    <button type="button" data-tab="machines" aria-pressed="false">X-ray units</button>
+    <button type="button" data-tab="qa" aria-pressed="false">QA &amp; repairs</button>
+    <button type="button" data-tab="workers" aria-pressed="false">Workers</button>
+    <button type="button" data-tab="tld" aria-pressed="false">TLD log</button>
+    <button type="button" data-tab="doses" aria-pressed="false">Dose against limits</button>
+    <button type="button" data-tab="vault" aria-pressed="false">Vault</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── due board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>What is due, overdue or missing</h2>
+    <p class="hint" id="board-asof"></p>
+    <div class="counts" id="board-counts"></div>
+    <div id="board-items"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" data-print>Print this board</button></div>
+    <p class="note">Licence, QA and document dates are judged in three tiers: within 90, 60 and 30 days. A date is good through the whole of that day. A licence expiry must be the date printed on the licence: this tool does not work one out, because how long an AERB licence stays valid was not settled when it was written. Missing documents are prompts for your RSO, not findings that the centre is in breach. Governing law: <span id="act-text"></span></p>
+  </section>
+
+  <!-- ───────── machines ───────── -->
+  <section class="card panel" id="panel-machines" hidden>
+    <h2>X-ray units and their e-LORA licences</h2>
+    <div id="machine-list"></div>
+    <h3 class="sub" id="machine-form-title">Add a unit</h3>
+    <form id="machine-form" autocomplete="off" novalidate>
+      <input type="hidden" id="m-id" value="0">
+      <div class="row2">
+        <div class="field"><label for="m-room">Room or location</label><input type="text" id="m-room" placeholder="e.g. X-ray room 2, ground floor"></div>
+        <div class="field"><label for="m-type">Equipment type</label><select id="m-type"></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-make">Make</label><input type="text" id="m-make"></div>
+        <div class="field"><label for="m-model">Model</label><input type="text" id="m-model"></div>
+        <div class="field"><label for="m-serial">Serial number</label><input type="text" id="m-serial"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-lic">e-LORA registration / licence no.</label><input type="text" id="m-lic"></div>
+        <div class="field"><label for="m-issued">Licence issued on</label><input type="date" id="m-issued"></div>
+        <div class="field"><label for="m-expires">Licence expires on <span class="hint">as printed on it</span></label><input type="date" id="m-expires"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m-qa">QA interval for this unit, months <span class="hint">0 = the facility setting</span></label><input type="number" id="m-qa" min="0" max="120" step="1" value="0"></div>
+        <div class="field checkline"><input type="checkbox" id="m-retired"><label for="m-retired">Decommissioned / no longer in use</label></div>
+      </div>
+      <div class="field"><label for="m-note">Note</label><input type="text" id="m-note"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save unit</button>
+        <button class="btn ghost" type="button" id="m-reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── QA log ───────── -->
+  <section class="card panel" id="panel-qa" hidden>
+    <h2>QA tests and repairs</h2>
+    <p class="hint">AERB asks for quality tests by an AERB-authorised agency at least once in two years and after repairs. This log is append-only: a mistake is corrected by a new entry that replaces the old one, and both stay on the record.</p>
+    <form id="qa-form" autocomplete="off" novalidate>
+      <input type="hidden" id="q-supersedes" value="0">
+      <p class="correcting" id="q-correcting" hidden></p>
+      <div class="row2">
+        <div class="field"><label for="q-machine">Unit</label><select id="q-machine"></select></div>
+        <div class="field"><label for="q-kind">What happened</label><select id="q-kind">
+          <option value="qa">QA test</option>
+          <option value="repair">Repair</option>
+        </select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="q-date">Date it happened</label><input type="date" id="q-date"></div>
+        <div class="field" id="q-result-field"><label for="q-result">QA result</label><select id="q-result">
+          <option value="">— choose —</option>
+          <option value="pass">Passed</option>
+          <option value="fail">Failed</option>
+        </select></div>
+        <div class="field"><label for="q-agency">Agency</label><input type="text" id="q-agency"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="q-ref">Report reference</label><input type="text" id="q-ref"></div>
+        <div class="field"><label for="q-note">Note</label><input type="text" id="q-note"></div>
+      </div>
+      <div class="field" id="q-reason-field" hidden><label for="q-reason">Why the correction</label><input type="text" id="q-reason"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="q-submit">Record it</button>
+        <button class="btn ghost" type="button" id="q-reset">Clear the form</button>
+      </div>
+    </form>
+    <h3 class="sub">The log</h3>
+    <div id="qa-list"></div>
+  </section>
+
+  <!-- ───────── workers ───────── -->
+  <section class="card panel" id="panel-workers" hidden>
+    <h2>Radiation workers</h2>
+    <p class="hint">Names and doses are personal data. They stay in the data file on this machine. Two names that match once case, spaces and punctuation are removed are refused unless you confirm they are two people, because one person on two rows has their dose split in half.</p>
+    <div id="worker-list"></div>
+    <h3 class="sub" id="worker-form-title">Add a worker</h3>
+    <form id="worker-form" autocomplete="off" novalidate>
+      <input type="hidden" id="w-id" value="0">
+      <div class="row2">
+        <div class="field"><label for="w-name">Name</label><input type="text" id="w-name"></div>
+        <div class="field"><label for="w-badge">TLD badge number</label><input type="text" id="w-badge"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="w-cat">Category</label><select id="w-cat">
+          <option value="worker">Radiation worker (over 18)</option>
+          <option value="trainee">Apprentice / trainee aged 16 to 18</option>
+        </select></div>
+        <div class="field"><label for="w-role">Role</label><input type="text" id="w-role" placeholder="e.g. radiographer, CT technologist"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="w-start">First month monitored here</label><input type="month" id="w-start" placeholder="YYYY-MM"></div>
+        <div class="field"><label for="w-end">Last month <span class="hint">leave empty while they work here</span></label><input type="month" id="w-end" placeholder="YYYY-MM"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="w-preg">Pregnancy declared on <span class="hint">brings the 1 mSv limit</span></label><input type="date" id="w-preg"></div>
+        <div class="field"><label for="w-pregend">Pregnancy ended on</label><input type="date" id="w-pregend"></div>
+      </div>
+      <div class="field"><label for="w-note">Note</label><input type="text" id="w-note"></div>
+      <div class="field checkline" id="w-distinct-field" hidden><input type="checkbox" id="w-distinct"><label for="w-distinct">They are different people</label></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save worker</button>
+        <button class="btn ghost" type="button" id="w-reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── TLD log ───────── -->
+  <section class="card panel" id="panel-tld" hidden>
+    <h2>TLD badges and dose reports</h2>
+    <p class="hint">Record each badge handed out, each badge sent back for reading, and each dose report, period by period. Doses are in <strong>millisieverts (mSv)</strong>, typed with a decimal point. A comma is refused. This log is append-only: there is no edit and no delete. A wrong entry is corrected by a new entry that names it and says why.</p>
+    <form id="tld-form" autocomplete="off" novalidate>
+      <input type="hidden" id="t-supersedes" value="0">
+      <p class="correcting" id="t-correcting" hidden></p>
+      <div class="row3">
+        <div class="field"><label for="t-kind">Entry</label><select id="t-kind">
+          <option value="issued">Badge issued to worker</option>
+          <option value="returned">Badge sent back for reading</option>
+          <option value="dose">Dose report</option>
+        </select></div>
+        <div class="field"><label for="t-worker">Worker</label><select id="t-worker"></select></div>
+        <div class="field"><label for="t-period">Monitoring period</label><select id="t-period"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="t-date" id="t-date-label">Date</label><input type="date" id="t-date"></div>
+        <div class="field" id="t-result-field"><label for="t-result">The report shows</label><select id="t-result">
+          <option value="">— choose —</option>
+          <option value="reported">A dose (0 is a dose)</option>
+          <option value="bdl">Below detection limit (counted as 0)</option>
+          <option value="lost">Badge lost, damaged or not read (dose unknown)</option>
+        </select></div>
+      </div>
+      <div class="row4" id="t-doses">
+        <div class="field"><label for="t-wb">Whole body Hp(10), mSv</label><input type="text" inputmode="decimal" id="t-wb" placeholder="0.00"></div>
+        <div class="field"><label for="t-skin">Skin Hp(0.07), mSv <span class="hint">if reported</span></label><input type="text" inputmode="decimal" id="t-skin"></div>
+        <div class="field"><label for="t-lens">Eye lens, mSv <span class="hint">if reported</span></label><input type="text" inputmode="decimal" id="t-lens"></div>
+        <div class="field"><label for="t-ext">Hands and feet, mSv <span class="hint">if reported</span></label><input type="text" inputmode="decimal" id="t-ext"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="t-ref">Report or dispatch reference</label><input type="text" id="t-ref"></div>
+        <div class="field"><label for="t-note">Note</label><input type="text" id="t-note"></div>
+      </div>
+      <div class="field" id="t-reason-field" hidden><label for="t-reason">Why the correction</label><input type="text" id="t-reason"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="t-submit">Record it</button>
+        <button class="btn ghost" type="button" id="t-reset">Clear the form</button>
+        <a class="btn ghost" href="api/tld-log.csv">Download the whole log (CSV)</a>
+      </div>
+    </form>
+    <p class="note">The CSV uses this tool's own column layout. It is not a form prescribed by AERB or by any TLD service: check what they ask for before you send it anywhere. The period length (<span id="badge-months"></span> months) is your own setting under Settings: check it with your TLD service provider.</p>
+    <div class="row2 filterline">
+      <div class="field"><label for="t-filter">Show entries for</label><select id="t-filter"></select></div>
+    </div>
+    <div id="tld-list"></div>
+  </section>
+
+  <!-- ───────── doses ───────── -->
+  <section class="card panel" id="panel-doses" hidden>
+    <h2>Dose against AERB's limits</h2>
+    <div class="row2">
+      <div class="field"><label for="d-year">Calendar year</label><select id="d-year"></select></div>
+    </div>
+    <p class="hint">AERB applies its limits per calendar year, and the 20 mSv a year average over five consecutive years on a sliding scale. A month with no dose on record, or a lost badge, makes a total a floor, not a figure: the tool then says it cannot tell, rather than "within the limit".</p>
+    <div id="dose-list"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" data-print>Print the dose summary</button></div>
+    <p class="note" id="dose-source"></p>
+  </section>
+
+  <!-- ───────── vault ───────── -->
+  <section class="card panel" id="panel-vault" hidden>
+    <h2>Document vault</h2>
+    <p class="hint">Layout approval, RSO certificate, type approval and anything else, filed as PDF, JPEG or PNG (up to 20 MB). Each file is kept in the vault folder beside the data file, named by its SHA-256, and re-checked every time this page loads: a file deleted or changed on disk shows as MISSING or ALTERED. Nothing is deleted: a document you replace is retired, with a reason.</p>
+    <form id="vault-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field"><label for="v-kind">Document</label><select id="v-kind"></select></div>
+        <div class="field"><label for="v-machine">For</label><select id="v-machine"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="v-title">Title</label><input type="text" id="v-title"></div>
+        <div class="field"><label for="v-ref">Reference number</label><input type="text" id="v-ref"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="v-issued">Issued on</label><input type="date" id="v-issued"></div>
+        <div class="field"><label for="v-expires">Expires on <span class="hint">if it does</span></label><input type="date" id="v-expires"></div>
+      </div>
+      <div class="field"><label for="v-file">File</label><input type="file" id="v-file" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="field"><label for="v-note">Note</label><input type="text" id="v-note"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">File it</button></div>
+    </form>
+    <h3 class="sub">Filed documents</h3>
+    <div id="vault-list"></div>
+    <p class="hint">Vault folder: <code id="vault-dir"></code></p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings, limits and the change log</h2>
+    <form id="settings-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field"><label for="s-facility">Facility</label><input type="text" id="s-facility"></div>
+        <div class="field"><label for="s-rso">Radiation Safety Officer</label><input type="text" id="s-rso"></div>
+      </div>
+      <div class="field"><label for="s-act">Governing Act and rules <span class="hint">editable text, printed on the board</span></label><textarea id="s-act" rows="3"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="s-badge">TLD monitoring period, months <span class="hint">your setting: check with your TLD provider</span></label><select id="s-badge">
+          <option value="1">1</option><option value="2">2</option><option value="3">3 (quarterly)</option>
+          <option value="4">4</option><option value="6">6</option><option value="12">12</option>
+        </select></div>
+        <div class="field"><label for="s-qa">Longest gap between QA tests, months</label><input type="number" id="s-qa" min="1" max="120" step="1"></div>
+      </div>
+      <h3 class="sub">Dose limits, mSv</h3>
+      <p class="hint" id="limits-source"></p>
+      <div class="limits" id="limits"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+        <button class="btn ghost" type="button" id="s-defaults">Put AERB's figures back in the form</button>
+      </div>
+    </form>
+    <h3 class="sub">Confirm the limits</h3>
+    <p id="confirm-state" class="hint"></p>
+    <form id="confirm-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field"><label for="c-by">Checked against the current AERB documents by</label><input type="text" id="c-by"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Confirm the limits</button></div>
+    </form>
+    <h3 class="sub">Change log</h3>
+    <p class="hint">Every change to a unit, a worker, a limit or a setting, newest first. Doses and QA entries are not here: they are their own append-only logs.</p>
+    <div id="change-list" class="changes" tabindex="0"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

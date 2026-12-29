@@ -1,0 +1,19 @@
+# the built binary
+/aerb-elora-radiation-safety-tld
+/aerb-elora-radiation-safety-tld.exe
+
+# the register and its vault: workers' names, doses and licence papers, never commit them
+*-data.json
+*-data.json.tmp-*
+*-data-vault/
+tld-log.csv
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
