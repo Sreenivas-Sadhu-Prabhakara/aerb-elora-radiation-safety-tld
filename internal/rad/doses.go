@@ -125,7 +125,7 @@ func judge(name, rule string, total, limit Dose, gaps []string) Check {
 		c.Status = StatusOver
 		c.Text = fmt.Sprintf("OVER THE LIMIT: %s mSv recorded against a limit of %s mSv.", total, limit)
 		if len(gaps) > 0 {
-			c.Text += " Records are also missing for " + strings.Join(gaps, ", ") + ", so the true total may be higher."
+			c.Text += " The records are also incomplete (" + strings.Join(gaps, "; ") + "), so the true total may be higher."
 		}
 	case len(gaps) > 0:
 		c.Status = StatusIncomplete
@@ -135,6 +135,22 @@ func judge(name, rule string, total, limit Dose, gaps []string) Check {
 		c.Text = fmt.Sprintf("%s mSv recorded against a limit of %s mSv: not exceeded on the records held.", total, limit)
 	}
 	return c
+}
+
+// notYetDue lists, within [from, to], the monitored months in the current
+// monitoring period or later. No dose can be on record for them yet, so a
+// total that includes them is a floor, not a verdict.
+func (r *Register) notYetDue(w Worker, from, to Month, today Date) []string {
+	var out []int
+	for i := max(from.Index(), r.expectedUntil(today).Index()); i <= to.Index(); i++ {
+		if w.Active(MonthFromIndex(i)) {
+			out = append(out, i)
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return []string{"no dose can be on record yet for " + strings.Join(Ranges(out), ", ") + ": the period has not ended"}
 }
 
 func gapText(missing, lost []int) []string {
@@ -158,7 +174,7 @@ func (r *Register) YearSummary(w Worker, year int, today Date) Summary {
 	jan, dec := Month{Year: year, Month: time.January}, Month{Year: year, Month: time.December}
 	missing, lost := r.gaps(w, c, jan, dec, today)
 	s.Missing, s.Lost = Ranges(missing), Ranges(lost)
-	yearGaps := gapText(missing, lost)
+	yearGaps := append(gapText(missing, lost), r.notYetDue(w, jan, dec, today)...)
 
 	var wb Dose
 	var lens, skin, ext Dose
@@ -188,14 +204,16 @@ func (r *Register) YearSummary(w Worker, year int, today Date) Summary {
 			}
 		}
 	}
-	if len(categories) == 0 || year == today.Year {
+	// A roster now saying trainee counts for past years too: nobody becomes
+	// younger, so it can only correct a mistake, and it can only tighten.
+	if len(categories) == 0 || year == today.Year || w.Category == CategoryTrainee {
 		categories[w.Category] = true
 	}
 	s.Category = CategoryWorker
 	if categories[CategoryTrainee] {
 		s.Category = CategoryTrainee
 		if categories[CategoryWorker] {
-			s.CategoryNote = "This person was recorded both as a trainee and as a worker during the year: the stricter trainee limits are applied to the whole year."
+			s.CategoryNote = "This person is recorded both as a trainee and as a worker for this year (in the dose records or on the roster now): the stricter trainee limits are applied to the whole year."
 		}
 	}
 
@@ -265,7 +283,7 @@ func (r *Register) fiveYear(w Worker, c coverage, year int, today Date) Check {
 		}
 	}
 	missing, lost := r.gaps(w, c, from, to, today)
-	g := gapText(missing, lost)
+	g := append(gapText(missing, lost), r.notYetDue(w, from, to, today)...)
 	if w.StartMonth.Index() > from.Index() {
 		g = append(g, fmt.Sprintf("doses received before monitoring started here (%s) are not in this register — add them from the worker's dose history and set the first monitored month earlier", w.StartMonth))
 	}

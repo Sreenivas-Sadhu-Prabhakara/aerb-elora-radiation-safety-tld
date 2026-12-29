@@ -115,10 +115,20 @@ func (r *Register) BuildBoard(today Date, integrity map[int]string) Board {
 
 	r.badgeItems(today, add)
 
-	for _, s := range r.Summaries(today.Year, today) {
-		for _, c := range append(s.Checks, derefChecks(s.Pregnancy)...) {
-			if c.Status == StatusOver {
-				add(BoardItem{Level: LevelOverdue, Area: "dose", Subject: s.Name, What: c.Name + ": " + c.Text})
+	// Last year too: its Oct–Dec dose report only arrives in the new year.
+	pregnancySeen := map[int]bool{}
+	for _, year := range []int{today.Year - 1, today.Year} {
+		for _, s := range r.Summaries(year, today) {
+			for _, c := range s.Checks {
+				if c.Status == StatusOver {
+					add(BoardItem{Level: LevelOverdue, Area: "dose", Subject: s.Name, What: fmt.Sprintf("%d — %s: %s", year, c.Name, c.Text)})
+				}
+			}
+			if p := s.Pregnancy; p != nil && !pregnancySeen[s.WorkerID] {
+				pregnancySeen[s.WorkerID] = true
+				if p.Status == StatusOver {
+					add(BoardItem{Level: LevelOverdue, Area: "dose", Subject: s.Name, What: p.Name + ": " + p.Text})
+				}
 			}
 		}
 	}
@@ -135,13 +145,6 @@ func (r *Register) BuildBoard(today Date, integrity map[int]string) Board {
 		b.Counts[it.Level]++
 	}
 	return b
-}
-
-func derefChecks(c *Check) []Check {
-	if c == nil {
-		return nil
-	}
-	return []Check{*c}
 }
 
 // badgeItems lists, per active worker: a badge not issued for the current

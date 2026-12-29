@@ -43,7 +43,7 @@
       <div class="feat"><h3>QA and repairs</h3><p>An append-only log of QA tests and repairs. The next test is due two years after the last pass. A repair after the last test, or a failed test, makes QA due now.</p></div>
       <div class="feat"><h3>TLD badges and doses</h3><p>Badge issued, badge sent back and the dose report, period by period, in mSv. Corrections are new entries that name the one they replace. Nothing is edited or deleted.</p></div>
       <div class="feat"><h3>Dose against limits</h3><p>Each calendar year against AERB's limits for workers and for trainees aged 16 to 18, the sliding five-year total, and the 1 mSv limit after a declared pregnancy.</p></div>
-      <div class="feat"><h3>Due board</h3><p>Licence expiries, QA due dates, document expiries, badges not issued or not returned, missing dose records and doses over a limit, worst first, in 90/60/30-day tiers.</p></div>
+      <div class="feat"><h3>Due board</h3><p>Licence expiries, QA due dates, document expiries, badges not issued or not returned, missing dose records and doses over a limit this year or last, worst first, in 90/60/30-day tiers.</p></div>
       <div class="feat"><h3>Vault</h3><p>Layout approval, RSO certificate, type approval and other papers, kept beside the data file and re-hashed with SHA-256 every time the page loads.</p></div>
     </div>
 
@@ -56,9 +56,9 @@
     <pre tabindex="0"><code>2.10 + 1.95 + 2.05 = 6.10 mSv      trainee limit 6 mSv a year
 6.10 &gt; 6.00                         OVER THE LIMIT, shown on the due board</code></pre>
     <p>Meena, a radiographer, has 0.35 and 0.42 mSv and then a report of "below detection limit":</p>
-    <pre tabindex="0"><code>0.35 + 0.42 + 0 (BDL) = 0.77 mSv   worker limit 30 mSv in any one year → not exceeded
+    <pre tabindex="0"><code>0.35 + 0.42 + 0 (BDL) = at least 0.77 mSv   worker limit 30 mSv in any one year → Cannot tell yet
 five years 2022–2026: monitored here only from 2026-01 → Cannot tell</code></pre>
-    <p>The October to December quarter has not ended on 29 December, so no dose is expected for it yet. A badge not recorded as issued for it does show on the board. The CT unit's licence expires on 20 February 2027: 2 + 31 + 20 = 53 days, inside the 60-day tier. Its last QA passed on 14 March 2025, so the next is due on 14 March 2027, 75 days away, inside the 90-day tier.</p>
+    <p>The October to December quarter has not ended on 29 December, so no dose is expected for it yet and it is not flagged as missing. But the year is not over either, so 0.77 mSv is a floor: the year reads Cannot tell until the last quarter's report is recorded, and Not exceeded only then. A badge not recorded as issued for it does show on the board. The CT unit's licence expires on 20 February 2027: 2 + 31 + 20 = 53 days, inside the 60-day tier. Its last QA passed on 14 March 2025, so the next is due on 14 March 2027, 75 days away, inside the 90-day tier.</p>
 
     <h2>The rules it implements</h2>
     <ul>

@@ -12,7 +12,7 @@ A register for a diagnostic X-ray centre, kept on one machine:
 - **Radiation workers.** Name, TLD badge number, category (worker, or apprentice/trainee aged 16 to 18), the months they were monitored here, and a declared pregnancy.
 - **TLD log.** Append-only entries for badge issued, badge sent back and dose report, per monitoring period. A dose report gives a dose in mSv (whole body, and skin, eye lens and extremity where reported), or below detection limit, or badge lost or not read. A correction is a new entry that names the entry it replaces and why; both stay in the log.
 - **Dose against limits.** For each calendar year, the worker's totals against AERB's limits, the sliding five-year total, and the declared-pregnancy limit. Every total is derived by replaying the log.
-- **Due board.** Licence expiries, QA due dates, document expiries, badges not issued or not sent back, months with no dose on record, and doses over a limit, worst first, in 90/60/30-day tiers.
+- **Due board.** Licence expiries, QA due dates, document expiries, badges not issued or not sent back, months with no dose on record, and doses over a limit in the current or the previous calendar year (the last quarter's report arrives in the new year), worst first, in 90/60/30-day tiers.
 - **Vault.** Layout approval, RSO certificate, type approval and other papers as PDF, JPEG or PNG. Files are stored beside the data file under their SHA-256, and re-hashed on every page load, so a missing or altered file is flagged.
 - **Export and print.** A CSV of the whole TLD log, and print views of the board and the dose summary.
 
@@ -54,7 +54,7 @@ Open the address it prints. The vault folder is `aerb-elora-radiation-safety-tld
 
 What it will not do:
 
-- **Treat missing data as nought.** A monitored month with no dose record, a lost badge, an organ dose the badge does not report, or a five-year window that reaches back before monitoring started here: each makes the verdict **Cannot tell**, never "within the limit". A total over the limit is reported as over even when other records are missing.
+- **Treat missing data as nought.** A monitored month with no dose record, a period of the year that has not ended yet, a lost badge, an organ dose the badge does not report, or a five-year window that reaches back before monitoring started here: each makes the verdict **Cannot tell**, never "within the limit". A total over the limit is reported as over even when other records are missing.
 - **Connect to anything.** It does not talk to e-LORA, AERB or a TLD service, and it makes no network calls at all.
 - **Assess the dose to an embryo or foetus.** It sums the worker's whole-body badge readings as a stand-in, and counts in full any badge period that started before the declaration. This can overstate the dose but cannot understate it. The real assessment is the RSO's.
 - **Decide which documents a unit needs.** "No layout approval in the vault" is a prompt, not a finding.
